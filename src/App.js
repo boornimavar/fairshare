@@ -1,11 +1,22 @@
 import { useState } from "react";
 import "./App.css";
 
-function Friends() {
+function App() {
+  const [friends, setFriends] = useState([]);
+  return (
+    <div className="App">
+      <Top setFriends={setFriends} />
+      <Friends friends={friends} setFriends={setFriends} />
+      <Split />
+    </div>
+  );
+}
+
+function Top({ setFriends }) {
   const [friend, setFriend] = useState(false);
   const [name, setName] = useState("");
   const [img, setImg] = useState("");
-  const [friends, setFriends] = useState([]);
+
   let data = {
     name: name,
     img: img,
@@ -48,24 +59,39 @@ function Friends() {
           <button onClick={close}>Close</button>
         </div>
       )}
+    </div>
+  );
+}
 
+function Friends({ friends }) {
+  return (
+    <div>
       {friends &&
         friends.map((f, index) => (
           <div key={index}>
             <p>{f.name}</p>
             {f.img && <img src={f.img} alt={f.name} />}
+            <button>select</button>
           </div>
         ))}
     </div>
   );
 }
 
-function split() {}
-
-function App() {
+function Split() {
   return (
-    <div className="App">
-      <Friends />
+    <div className="bill">
+      <label htmlFor="bill">bill value</label>
+      <input type="number" />
+      <label htmlFor="my expense">my expense</label>
+      <input type="number" />
+      <label htmlFor="friend expense">friend expense</label>
+      <input type="number" />
+      <label htmlFor="biller">who is paying</label>
+      <select>
+        <option>you</option>
+        <option>friend</option>
+      </select>
     </div>
   );
 }
