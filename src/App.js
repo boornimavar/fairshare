@@ -3,19 +3,11 @@ import "./App.css";
 
 function App() {
   const [friends, setFriends] = useState([]);
-  const [pick, setPick] = useState("select");
-  const [update, setUpdate] = useState(null);
+
   return (
     <div className="App">
       <Top setFriends={setFriends} />
-      <Friends
-        friends={friends}
-        setFriends={setFriends}
-        pick={pick}
-        setPick={setPick}
-        update={update}
-        setUpdate={setUpdate}
-      />
+      <Friends friends={friends} setFriends={setFriends} />
     </div>
   );
 }
@@ -28,6 +20,8 @@ function Top({ setFriends }) {
   let data = {
     name: name,
     img: img,
+    isOpen: false,
+    balance: 0,
   };
 
   function add() {
@@ -71,10 +65,11 @@ function Top({ setFriends }) {
   );
 }
 
-function Friends({ friends, pick, setPick, update }) {
-  function choose() {
-    if (pick === "select") setPick("close");
-    if (pick === "close") setPick("select");
+function Friends({ friends, setFriends }) {
+  function toggle(index) {
+    setFriends((prev) =>
+      prev.map((f, i) => (i === index ? { ...f, isOpen: !f.isOpen } : f)),
+    );
   }
   return (
     <div>
@@ -82,28 +77,43 @@ function Friends({ friends, pick, setPick, update }) {
         friends.map((f, index) => (
           <div key={index}>
             <p>{f.name}</p>
+            <p>
+              {f.balance > 0 && `${f.name} owes you $${f.balance}`}
+              {f.balance < 0 && `You owe ${f.name} $${Math.abs(f.balance)}`}
+              {f.balance === 0 && `You and ${f.name} are even`}
+            </p>
             {f.img && <img src={f.img} alt={f.name} />}
-            <button onClick={choose}>{pick}</button>
-            {update && <p>{update}</p>}
-            {pick !== "select" && <Split pick={pick} pickedf={f.name} />}
+            <button onClick={() => toggle(index)}>
+              {f.isOpen ? "close" : "select"}
+            </button>
+
+            {f.isOpen && (
+              <Split friend={f} index={index} setFriends={setFriends} />
+            )}
           </div>
         ))}
     </div>
   );
 }
 
-function Split({ pickedf, update, setUpdate }) {
+function Split({ pickedf, setFriends, index }) {
   const [payer, setPayer] = useState("You");
   const [bill, setBill] = useState(0);
   const [expense1, setExpense1] = useState(0);
   const [expense2, setExpense2] = useState(0);
 
   function splitBill() {
-    if (payer === "you") {
-      setUpdate(`${pickedf} owe you ${expense2}`);
+    let balance;
+
+    if (payer === "You") {
+      balance = expense2;
     } else {
-      setUpdate(`${payer} owe ${pickedf} ${expense1}`);
+      balance = -expense1;
     }
+
+    setFriends((prev) =>
+      prev.map((f, i) => (i === index ? { ...f, balance } : f)),
+    );
   }
 
   return (
