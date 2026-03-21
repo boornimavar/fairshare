@@ -112,7 +112,7 @@ function Split({ pickedf, setFriends, index }) {
     }
 
     setFriends((prev) =>
-      prev.map((f, i) => (i === index ? { ...f, balance } : f)),
+      prev.map((f, i) => (i === index ? { ...f, balance, isOpen: false } : f)),
     );
   }
 
